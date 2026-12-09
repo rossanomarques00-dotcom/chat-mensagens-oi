@@ -1,0 +1,56 @@
+CHAT-OI V2 — SERVIDOR
+
+Inclui:
+- WebSocket para mensagens privadas em tempo real.
+- Pesquisa de utilizadores por código OI-123456.
+- Grupos com criação, adesão por código e mensagens sincronizadas.
+- Canais com criação, adesão por código e publicações do administrador.
+- Upload HTTP de até 5 ficheiros por pedido, com limite configurável de 50 MB por ficheiro.
+- Sinalização WebRTC para chamadas de voz e vídeo individuais.
+- Estados de texto com expiração lógica de 24 horas.
+- Presença online/offline e histórico guardado em JSON.
+- Rota /health e / para verificar o estado.
+
+INSTALAÇÃO LOCAL
+1. Instala Node.js 18 ou superior.
+2. Extrai o ZIP.
+3. Abre o terminal dentro da pasta CHAT-OI-SERVIDOR.
+4. Executa: npm install
+5. Executa: npm start
+6. Testa http://localhost:3000/health
+
+PUBLICAR NO RENDER
+1. Envia o conteúdo desta pasta para um repositório GitHub.
+2. No Render, cria New > Web Service e liga o repositório.
+3. Build Command: npm install
+4. Start Command: npm start
+5. Health Check Path: /health
+6. Para manter a base de dados e ficheiros depois de reinícios, configura um Persistent Disk montado em /var/data. Confirma os custos/limitações do plano atual.
+7. Configura o CHAT-OI para usar wss://TEU-SERVICO.onrender.com nas definições.
+
+IMPORTANTE SOBRE CHAMADAS
+O servidor retransmite a sinalização WebRTC; o áudio/vídeo passa diretamente entre os dispositivos quando a rede permite. O frontend usa servidores STUN públicos de teste. Algumas redes/NAT exigem um servidor TURN próprio ou contratado para as chamadas funcionarem de forma fiável. O TURN não está incluído neste pacote.
+
+IMPORTANTE SOBRE SEGURANÇA
+A aplicação V4 original identifica contas apenas por código e nome. Isso NÃO é autenticação segura: uma pessoa que conheça esses dados pode tentar usar a conta. Antes de disponibilizar publicamente, é necessário implementar palavra-passe ou código de acesso, tokens de sessão, recuperação de conta, regras de privacidade e moderação. O endpoint de upload também usa o código como identificação simples, não como prova forte de identidade.
+
+LIMITAÇÕES DESTA V2
+- Upload real de ficheiros funciona em conversas privadas; anexos em grupos/canais ainda não estão ligados à interface.
+- Chamadas individuais de voz/vídeo: sinalização WebRTC implementada; dependem de HTTPS, permissões do navegador, suporte do dispositivo e configuração STUN/TURN.
+- Estados de texto básicos; ainda não há estados com foto/vídeo nem visualizador completo.
+- Não inclui notificações push quando o navegador está fechado.
+- Histórico usa JSON local; para grande escala, migrar para PostgreSQL e armazenamento de objetos.
+- O servidor não está automaticamente publicado. É necessário fazer deploy e configurar o endereço no CHAT-OI.
+
+
+ATUALIZAÇÃO V2.1 — FICHEIROS GRANDES
+- Upload em partes (chunks) de 8 MB, para não enviar um ficheiro gigante num único pedido.
+- Limite padrão por ficheiro: 10 GB (configurável com MAX_UPLOAD_GB). Não é ilimitado: depende do espaço disponível no disco do alojamento.
+- O site CHAT-OI atualizado usa /api/upload/init, /api/upload/chunk/:uploadId/:index e /api/upload/:uploadId/complete.
+- O endpoint antigo /api/upload continua disponível para compatibilidade.
+- Anexos sem texto são aceites em conversas privadas, grupos e canais (nos canais, apenas o administrador publica).
+- Configuração Render incluída: MAX_UPLOAD_GB=10 e UPLOAD_CHUNK_MB=8. Aumenta MAX_UPLOAD_GB apenas se o disco persistente tiver espaço suficiente.
+
+IMPORTANTE: configura um Persistent Disk no Render, montado em /var/data, com capacidade suficiente para os ficheiros e a base de dados. O plano, limites de armazenamento, largura de banda e tempos máximos do Render continuam a aplicar-se. Não existe upload literalmente sem limites.
+- O envio em partes reduz problemas de memória, mas um reinício do servidor durante um envio pode obrigar a iniciar esse envio novamente.
+- Esta versão mantém o formato da base de dados JSON anterior; não apagues a pasta /var/data nem o ficheiro chat-data.json durante o deploy.

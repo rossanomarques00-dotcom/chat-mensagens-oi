@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: chat-oi-server
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: MAX_UPLOAD_GB
+        value: '10'
+      - key: UPLOAD_CHUNK_MB
+        value: '8'
+    # Para conservar mensagens e ficheiros depois de reinícios/deploys,
+    # configura um Persistent Disk no Render e monta-o em /var/data.
+    # A disponibilidade e o custo dependem do plano atual do Render.
